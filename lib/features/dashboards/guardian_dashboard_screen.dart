@@ -1,7 +1,9 @@
-// lib/features/dashboard/presentation/caregiver_dashboard_screen.dart
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:isis/features/dashboards/vitals_providers.dart';
+import 'package:isis/theme/app_colors.dart';
+import 'package:isis/util/guardian_env_widget.dart';
+import 'package:isis/util/guardian_vitals_widget.dart';
 
 class GuardianDashboardScreen extends ConsumerWidget {
   const GuardianDashboardScreen({super.key});
@@ -13,102 +15,83 @@ class GuardianDashboardScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
+        backgroundColor: AppColors.appBar,
+        toolbarHeight: 100, // default is 56
+        toolbarOpacity: 0.5,
         title: const Text('Panel opiekuna'),
       ),
-      body: Padding(
-        padding: const EdgeInsets.all(16),
+      body: SingleChildScrollView(
         child: Column(
           children: [
-            // Możesz dodać np. nazwę seniora tutaj:
-            const Align(
-              alignment: Alignment.centerLeft,
-              child: Text(
-                'Senior: Jan Kowalski',
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ),
-            const SizedBox(height: 16),
-
-            // Parametry życiowe – to samo co u seniora
             vitalsAsync.when(
-              data: (vitals) => Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+              data: (vitals) {
+                return Padding(
+                  padding: const EdgeInsets.only(
+                    top: 20.0,
+                    left: 20.0,
+                    right: 20.0,
+                  ),
+                  child: GridView.count(
+                    crossAxisCount: 2,
+                    childAspectRatio: 1 / 1.2,
+                    mainAxisSpacing: 0,
+                    crossAxisSpacing: 0,
+
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+
                     children: [
-                      const Text(
-                        'Parametry życiowe',
-                        style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
-                        ),
+                      GuardianVitalsWidget(
+                        iconPath: "lib/images/tetno_figma.png",
+                        title: "Tętno",
+                        value: vitals.heartRate.toStringAsFixed(0),
+                        color: AppColors.widget1,
+                        unit: "bpm",
                       ),
-                      const SizedBox(height: 8),
-                      Text('Tętno: ${vitals.heartRate} bpm'),
-                      Text('Saturacja: ${vitals.spo2} %'),
-                      if (vitals.bodyTemp != null)
-                        Text(
-                          'Temperatura: ${vitals.bodyTemp!.toStringAsFixed(1)} °C',
-                        ),
-                      const SizedBox(height: 8),
-                      // Text('Kroki: ${vitals.steps}'),
+                      GuardianVitalsWidget(
+                        iconPath: "lib/images/saturacja_figma.png",
+                        title: "Saturacja",
+                        value: vitals.spo2.toStringAsFixed(0),
+                        color: AppColors.widget2,
+                        unit: "%",
+                      ),
+                      GuardianVitalsWidget(
+                        iconPath: "lib/images/temp_figma.png",
+                        title: "Temperatura",
+                        value: vitals.bodyTemp?.toStringAsFixed(1) ?? '-',
+                        color: AppColors.widget3,
+                        unit: "°C",
+                      ),
+                      GuardianVitalsWidget(
+                        iconPath: "lib/images/tetno_figma.png",
+                        title: "Kroki",
+                        value: vitals.steps.toString(),
+                        color: AppColors.widget4,
+                        unit: "kroki",
+                      ),
                     ],
                   ),
-                ),
-              ),
-              loading: () => const CircularProgressIndicator(),
-              error: (e, _) => Text('Błąd: $e'),
+                );
+              },
+              loading: () => const Center(child: CircularProgressIndicator()),
+              error: (e, _) => Center(child: Text('Błąd: $e')),
             ),
-
-            const SizedBox(height: 16),
-
-            // Środowisko – to samo co u seniora
             envAsync.when(
-              data: (env) => Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text(
-                        'Środowisko',
-                        style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      Text('CO₂: ${env.co2.toStringAsFixed(0)} ppm'),
-                      Text('CO: ${env.co.toStringAsFixed(2)}'),
-                      Text(
-                        'Temperatura: ${env.temperature.toStringAsFixed(1)} °C',
-                      ),
-                      Text('Wilgotność: ${env.humidity.toStringAsFixed(1)} %'),
-                      Text('Ciśnienie: ${env.pressure.toStringAsFixed(0)} hPa'),
-                    ],
-                  ),
-                ),
-              ),
-              loading: () => const CircularProgressIndicator(),
-              error: (e, _) => Text('Błąd: $e'),
+              data: (env) {
+                return GuardianEnvWidget(
+                  time: '12:45 10.06.2024', //TODO dynamic time
+                  co2: env.co2.toStringAsFixed(0),
+                  co: env.co.toStringAsFixed(2),
+                  temperature: env.temperature.toStringAsFixed(1),
+                  humidity: env.humidity.toStringAsFixed(1),
+                  pressure: env.pressure.toStringAsFixed(0),
+                );
+              },
+              loading: () => const Center(child: CircularProgressIndicator()),
+              error: (e, _) => Center(child: Text('Błąd: $e')),
             ),
 
-            const Spacer(),
-
-            // Później np. przycisk do listy alertów
-            SizedBox(
-              width: double.infinity,
-              child: OutlinedButton(
-                onPressed: () {
-                  // tu kiedyś przejdziesz do ekranu alertów / historii
-                },
-                child: const Text('Zobacz alerty / historię'),
-              ),
-            ),
+            const SizedBox(height: 40),
           ],
         ),
       ),

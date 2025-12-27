@@ -8,7 +8,6 @@ import 'package:isis/domain/models/vital_signs.dart';
 final vitalsStreamProvider =
     StreamProvider.autoDispose<VitalSigns>((ref) {
   final repo = ref.watch(healthRepositoryProvider);
-  // na razie na sztywno "senior-1"
   return repo.watchCurrentVitals('senior-1');
 });
 
